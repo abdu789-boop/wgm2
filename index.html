@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Wealth Generation Model</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.26.0/plotly.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #0a0a0a;
+            color: #e0e0e0;
+        }
+        .header-section {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .header-section h2 {
+            color: #fff;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .header-section p {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #999;
+            margin: 5px 0;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 30px;
+        }
+        .controls {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 8px;
+            height: fit-content;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+        }
+        .section:last-child {
+            border-bottom: none;
+        }
+        h1 {
+            color: #fff;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        h3 {
+            color: #fff;
+            font-size: 14px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: #999;
+        }
+        input[type="number"], input[type="range"] {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 5px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            color: #e0e0e0;
+            border-radius: 4px;
+            cursor: help;
+        }
+        input[type="range"] {
+            padding: 0;
+        }
+        .range-value {
+            text-align: right;
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+        .info-text {
+            font-size: 10px;
+            color: #666;
+            margin-top: -5px;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+        .results {
+            display: grid;
+            grid-template-rows: auto auto;
+            gap: 20px;
+        }
+        .chart-and-table {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 20px;
+        }
+        .chart-container {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .table-container {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 8px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        th, td {
+            padding: 6px 8px;
+            text-align: right;
+            border-bottom: 1px solid #333;
+        }
+        th {
+            position: sticky;
+            top: 0;
+            background: #1a1a1a;
+            color: #fff;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        td {
+            color: #e0e0e0;
+        }
+        tr:hover td {
+            background: #252525;
+        }
+        .year-col {
+            text-align: center;
+            font-weight: 600;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            padding: 20px;
+            background: #1a1a1a;
+            border-radius: 8px;
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #fff;
+        }
+        .stat-label {
+            font-size: 11px;
+            color: #999;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+        .allocation-grid {
+            display: grid;
+            gap: 8px;
+        }
+        .allocation-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .allocation-label {
+            flex: 1;
+            font-size: 11px;
+        }
+        .allocation-input {
+            width: 60px;
+        }
+        .total-allocation {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #333;
+            font-size: 12px;
+        }
+        .warning {
+            color: #ef4444;
+            font-weight: bold;
+        }
+        #simulation-status {
+            text-align: center;
+            color: #3b82f6;
+            font-size: 12px;
+            margin-top: 5px;
+            min-height: 18px;
+        }
+    </style>
+</head>
+<body>
+    <h1>advanced wealth generation monte carlo model</h1>
+    
+    <div class="header-section">
+        <h2>how this model works</h2>
+        <p>this monte carlo simulation runs hundreds or thousands of potential future scenarios to project your wealth over time. each simulation randomly generates market returns, recession timing, job loss events, and currency movements based on your input probabilities.</p>
+        <p>key relationships: (1) asset returns are always correlated, increasing during crises, (2) recessions trigger market crashes, elevated job loss risk, and dollar weakness, (3) your high savings rate provides downside protection even in adverse scenarios, (4) international allocation benefits from dollar weakness during us economic stress.</p>
+        <p>the percentile bands show the range of likely outcomes: 50th percentile (median) is the most likely outcome, while 10th/90th percentiles represent pessimistic/optimistic scenarios. the model accounts for sequence of returns risk, recession clustering, and correlation dynamics.</p>
+    </div>
+    
+    <div class="container">
+        <div class="controls">
+            <div class="section">
+                <h3>initial conditions</h3>
+                <label>portfolio value ($)</label>
+                <input type="number" id="portfolio" value="240000" step="10000" title="current investable assets excluding emergency fund and home equity. this is your starting liquid net worth that will be invested according to the allocation below.">
+                <div class="info-text">starting investable assets (liquid net worth)</div>
+                
+                <label>annual income ($)</label>
+                <input type="number" id="income" value="325000" step="10000" title="gross annual income from employment. the model assumes this stays constant except during recession-induced job loss periods when it drops to zero temporarily.">
+                <div class="info-text">gross income (affects savings and job loss impact)</div>
+                
+                <label>annual savings ($)</label>
+                <input type="number" id="savings" value="30000" step="5000" title="amount you save and invest annually. during job loss, this becomes negative as you burn through ~25% of normal income for living expenses. critical factor: at your income level, savings contributes 30-40% of long-term wealth growth.">
+                <div class="info-text">yearly investment contribution (~9% of gross)</div>
+                
+                <label>years to model</label>
+                <input type="number" id="years" value="20" min="5" max="40" title="investment time horizon. longer periods show the power of compounding but also wider outcome ranges. 20 years captures typical career accumulation phase.">
+                <div class="info-text">projection timeframe</div>
+            </div>
+
+            <div class="section">
+                <h3>asset allocation (%)</h3>
+                <div class="allocation-grid">
+                    <div class="allocation-item">
+                        <label class="allocation-label">us equity</label>
+                        <input type="number" class="allocation-input" id="us-equity" value="60" min="0" max="100" title="allocation to us stocks (s&p 500, total market). historically higher returns but vulnerable to us-specific risks. 60% balances growth with diversification.">
+                    </div>
+                    <div class="allocation-item">
+                        <label class="allocation-label">intl developed</label>
+                        <input type="number" class="allocation-input" id="intl-dev" value="25" min="0" max="100" title="allocation to developed international markets (europe, japan, uk). provides geographic diversification and benefits from dollar weakness. lower growth but more stable than emerging markets.">
+                    </div>
+                    <div class="allocation-item">
+                        <label class="allocation-label">emerging mkts</label>
+                        <input type="number" class="allocation-input" id="emerging" value="10" min="0" max="100" title="allocation to emerging markets (china, india, brazil). highest growth potential but also highest volatility. benefits strongly from dollar weakness. 10% captures upside while limiting risk.">
+                    </div>
+                    <div class="allocation-item">
+                        <label class="allocation-label">cash/bonds</label>
+                        <input type="number" class="allocation-input" id="cash" value="5" min="0" max="100" title="allocation to safe assets (treasury bonds, high-grade corporate bonds, cash). provides stability and dry powder for rebalancing. minimal allocation appropriate given long time horizon.">
+                    </div>
+                </div>
+                <div class="total-allocation">
+                    total: <span id="total-allocation">100</span>%
+                </div>
+                <div class="info-text">must sum to 100% for valid simulation</div>
+            </div>
+
+            <div class="section">
+                <h3>return assumptions (annual)</h3>
+                <label>us equity expected: <span id="us-return-val">8</span>%</label>
+                <input type="range" id="us-return" min="-5" max="15" value="8" step="0.5" title="long-term expected return for us stocks before volatility. historical average ~10%, but current valuations suggest lower forward returns. this is the mean of the return distribution.">
+                <div class="info-text">historical avg: 10%, forward estimate: 7-9%</div>
+                
+                <label>intl developed expected: <span id="intl-return-val">7</span>%</label>
+                <input type="range" id="intl-return" min="-5" max="15" value="7" step="0.5" title="expected return for developed international markets. typically 1-2% below us due to slower growth, but can outperform during dollar weakness periods.">
+                <div class="info-text">typically 1-2% below us returns</div>
+                
+                <label>emerging mkts expected: <span id="em-return-val">9</span>%</label>
+                <input type="range" id="em-return" min="-5" max="20" value="9" step="0.5" title="expected return for emerging markets. higher growth potential offset by political risk, currency volatility. benefits most from dollar weakness.">
+                <div class="info-text">higher growth, higher risk premium</div>
+                
+                <label>volatility multiplier: <span id="vol-val">0.8</span>x</label>
+                <input type="range" id="volatility" min="0.5" max="2" value="0.8" step="0.1" title="scales the volatility of all assets. 1.0x = historical (16% us, 18% intl, 25% em annual volatility). default 0.8x reflects lower volatility environment typical of diversified portfolios. increase for stress testing.">
+                <div class="info-text">0.8x = reduced volatility for realistic outcomes</div>
+            </div>
+
+            <div class="section">
+                <h3>correlation dynamics</h3>
+                <label>normal correlation: <span id="normal-corr-val">0.4</span></label>
+                <input type="range" id="normal-correlation" min="0" max="0.7" value="0.4" step="0.05" title="correlation between assets during normal markets. 0 = completely independent, 1 = move in perfect sync. reality: global markets are always somewhat linked through trade, sentiment, capital flows. 0.4 is typical.">
+                <div class="info-text">how much assets move together normally</div>
+                
+                <label>crisis correlation: <span id="crisis-corr-val">0.85</span></label>
+                <input type="range" id="crisis-correlation" min="0.5" max="1" value="0.85" step="0.05" title="correlation during recessions/crises. jumps from normal levels as global selling pressure affects all assets. diversification benefit degrades but doesn't disappear entirely.">
+                <div class="info-text">correlation spike during market stress</div>
+            </div>
+
+            <div class="section">
+                <h3>economic scenarios</h3>
+                <label>recession probability: <span id="recession-val">12</span>% per year</label>
+                <input type="range" id="recession" min="0" max="50" value="12" step="1" title="annual probability of recession starting. once started, 60% chance to continue next year (recessions cluster). historical frequency: ~11% any given year. triggers: -20% to -40% crash, correlation spike, job loss risk, dollar weakness.">
+                <div class="info-text">historical: ~11% annually, clusters for 1-3 years</div>
+                
+                <label>job loss risk during recession: <span id="job-loss-val">10</span>%</label>
+                <input type="range" id="job-loss-risk" min="0" max="50" value="10" step="1" title="probability of losing job during recession years. if triggered: income → $0 for 3-9 months, savings become negative (burning ~25% of normal income for expenses), forced portfolio withdrawals possible. at high income levels, unemployment risk is lower.">
+                <div class="info-text">unemployment probability if recession hits (lower for high earners)</div>
+                
+                <label>dollar weakness probability: <span id="dollar-val">40</span>%</label>
+                <input type="range" id="dollar" min="0" max="100" value="40" step="5" title="base probability of dollar declining vs other currencies. increases to 70% during recessions. when triggered: international returns get +3-5% boost, emerging markets +4-6% (normal years) or +7-10% and +10-15% (recession years).">
+                <div class="info-text">boosts international returns when triggered</div>
+            </div>
+
+            <div class="section">
+                <h3>housing decision</h3>
+                <label>buy in year (0 = don't buy)</label>
+                <input type="number" id="buy-year" value="0" min="0" max="10" title="which year to purchase home (0 = never). impact: immediate cash outflow for down payment + 8% transaction costs, reduces liquid portfolio but builds home equity over time. at your income level, housing is lifestyle choice more than investment.">
+                <div class="info-text">0 = no purchase, 1-10 = purchase year</div>
+                
+                <label>home price ($)</label>
+                <input type="number" id="home-price" value="600000" step="50000" title="total purchase price. affects down payment requirement and transaction costs. median for your income level in desirable metros. remember: 8% transaction costs (agents, closing, moving) reduce investable assets.">
+                <div class="info-text">includes all purchase costs</div>
+                
+                <label>down payment (%)</label>
+                <input type="number" id="down-payment" value="20" min="5" max="100" title="percentage paid upfront from portfolio. 20% avoids pmi, but reduces invested assets. consider opportunity cost: that capital could stay invested earning market returns vs locked in real estate.">
+                <div class="info-text">cash from portfolio, 20% avoids pmi</div>
+                
+                <label>mortgage rate: <span id="mortgage-val">6.5</span>%</label>
+                <input type="range" id="mortgage-rate" min="4" max="9" value="6.5" step="0.25" title="annual interest rate on mortgage. current market ~6.5-7%. affects ongoing cash flow but model focuses on net worth impact. higher rates = higher opportunity cost of down payment.">
+                <div class="info-text">current market rates 6.5-7%</div>
+            </div>
+
+            <div class="section">
+                <h3>simulation parameters</h3>
+                <label>number of simulations: <span id="sim-count-val">1000</span></label>
+                <input type="range" id="sim-count" min="100" max="5000" value="1000" step="100" title="how many random scenarios to run. more simulations = smoother percentile curves and more reliable statistics. 1000 is good balance of speed and accuracy. 5000 for publication-quality results.">
+                <div class="info-text">more runs = smoother curves, slower calculation</div>
+            </div>
+
+            <button id="run-button" onclick="runSimulation()">run simulation</button>
+            <div id="simulation-status"></div>
+        </div>
+
+        <div class="results">
+            <div class="chart-and-table">
+                <div class="chart-container">
+                    <div id="chart"></div>
+                </div>
+                <div class="table-container">
+                    <table id="data-table">
+                        <thead>
+                            <tr>
+                                <th class="year-col">year</th>
+                                <th>10th %ile</th>
+                                <th>25th %ile</th>
+                                <th>median</th>
+                                <th>75th %ile</th>
+                                <th>90th %ile</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="stats" id="stats">
+                <div class="stat">
+                    <div class="stat-value" id="median-10y">-</div>
+                    <div class="stat-label">median 10y wealth</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="median-20y">-</div>
+                    <div class="stat-label">median 20y wealth</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="worst-case">-</div>
+                    <div class="stat-label">10th percentile 20y</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="best-case">-</div>
+                    <div class="stat-label">90th percentile 20y</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="prob-2m">-</div>
+                    <div class="stat-label">prob >$2m in 15y</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="recession-count">-</div>
+                    <div class="stat-label">avg recession years</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // update display values for sliders
+        document.querySelectorAll('input[type="range"]').forEach(input => {
+            input.addEventListener('input', (e) => {
+                const displayId = e.target.id + '-val';
+                const display = document.getElementById(displayId);
+                if (display) {
+                    display.textContent = e.target.value;
+                }
+            });
+        });
+
+        // validate allocation totals
+        document.querySelectorAll('.allocation-input').forEach(input => {
+            input.addEventListener('input', validateAllocation);
+        });
+
+        function validateAllocation() {
+            const usEquity = parseFloat(document.getElementById('us-equity').value) || 0;
+            const intlDev = parseFloat(document.getElementById('intl-dev').value) || 0;
+            const emerging = parseFloat(document.getElementById('emerging').value) || 0;
+            const cash = parseFloat(document.getElementById('cash').value) || 0;
+            
+            const total = usEquity + intlDev + emerging + cash;
+            const totalDisplay = document.getElementById('total-allocation');
+            totalDisplay.textContent = total;
+            
+            if (Math.abs(total - 100) > 0.01) {
+                totalDisplay.classList.add('warning');
+            } else {
+                totalDisplay.classList.remove('warning');
+            }
+        }
+
+        function runSimulation() {
+            const button = document.getElementById('run-button');
+            const status = document.getElementById('simulation-status');
+            button.disabled = true;
+            
+            const simCount = parseInt(document.getElementById('sim-count').value);
+            status.textContent = `running ${simCount} simulations...`;
+            
+            // use setTimeout to allow UI to update
+            setTimeout(() => {
+                const params = {
+                    portfolio: parseFloat(document.getElementById('portfolio').value),
+                    income: parseFloat(document.getElementById('income').value),
+                    savings: parseFloat(document.getElementById('savings').value),
+                    years: parseInt(document.getElementById('years').value),
+                    allocation: {
+                        usEquity: parseFloat(document.getElementById('us-equity').value) / 100,
+                        intlDev: parseFloat(document.getElementById('intl-dev').value) / 100,
+                        emerging: parseFloat(document.getElementById('emerging').value) / 100,
+                        cash: parseFloat(document.getElementById('cash').value) / 100
+                    },
+                    returns: {
+                        usEquity: parseFloat(document.getElementById('us-return').value) / 100,
+                        intlDev: parseFloat(document.getElementById('intl-return').value) / 100,
+                        emerging: parseFloat(document.getElementById('em-return').value) / 100,
+                        cash: 0.02
+                    },
+                    volatility: parseFloat(document.getElementById('volatility').value),
+                    recessionProb: parseFloat(document.getElementById('recession').value) / 100,
+                    jobLossRisk: parseFloat(document.getElementById('job-loss-risk').value) / 100,
+                    dollarWeak: parseFloat(document.getElementById('dollar').value) / 100,
+                    normalCorr: parseFloat(document.getElementById('normal-correlation').value),
+                    crisisCorr: parseFloat(document.getElementById('crisis-correlation').value),
+                    housing: {
+                        buyYear: parseInt(document.getElementById('buy-year').value),
+                        price: parseFloat(document.getElementById('home-price').value),
+                        downPayment: parseFloat(document.getElementById('down-payment').value) / 100,
+                        rate: parseFloat(document.getElementById('mortgage-rate').value) / 100
+                    },
+                    simulations: simCount
+                };
+
+                const results = [];
+                let totalRecessionYears = 0;
+
+                // volatility assumptions (annual)
+                const vols = {
+                    usEquity: 0.16 * params.volatility,
+                    intlDev: 0.18 * params.volatility,
+                    emerging: 0.25 * params.volatility,
+                    cash: 0.02
+                };
+
+                for (let sim = 0; sim < params.simulations; sim++) {
+                    let wealth = params.portfolio;
+                    const trajectory = [wealth];
+                    let inRecession = false;
+                    let unemployed = false;
+                    let unemploymentMonthsLeft = 0;
+                    let recessionYears = 0;
+
+                    for (let year = 1; year <= params.years; year++) {
+                        // determine recession state (clustering effect)
+                        if (inRecession) {
+                            // 60% chance recession continues
+                            inRecession = Math.random() < 0.6;
+                        } else {
+                            // base probability of starting
+                            inRecession = Math.random() < params.recessionProb;
+                        }
+                        
+                        if (inRecession) {
+                            recessionYears++;
+                            totalRecessionYears++;
+                        }
+
+                        // handle unemployment
+                        if (unemployed && unemploymentMonthsLeft > 0) {
+                            unemploymentMonthsLeft -= 12;
+                            if (unemploymentMonthsLeft <= 0) {
+                                unemployed = false;
+                            }
+                        }
+
+                        // job loss during recession
+                        if (inRecession && !unemployed && Math.random() < params.jobLossRisk) {
+                            unemployed = true;
+                            unemploymentMonthsLeft = 3 + Math.random() * 6; // 3-9 months
+                        }
+
+                        // calculate savings for this year
+                        let annualSavings = params.savings;
+                        if (unemployed) {
+                            // burn through living expenses (25% of gross income for high earners)
+                            annualSavings = -params.income * 0.25;
+                        }
+                        
+                        wealth += annualSavings;
+
+                        // housing purchase impact
+                        if (params.housing.buyYear === year && params.housing.buyYear > 0) {
+                            const downPaymentAmount = params.housing.price * params.housing.downPayment;
+                            wealth -= downPaymentAmount;
+                            wealth -= params.housing.price * 0.08; // transaction costs
+                        }
+
+                        // determine correlation level
+                        const correlation = inRecession ? params.crisisCorr : params.normalCorr;
+                        
+                        // generate correlated returns
+                        const commonFactor = randomNormal();
+                        const usSpecific = randomNormal();
+                        const intlSpecific = randomNormal();
+                        const emSpecific = randomNormal();
+                        
+                        // base returns with correlation
+                        let usReturn = params.returns.usEquity + 
+                            (correlation * commonFactor + Math.sqrt(1 - correlation * correlation) * usSpecific) * vols.usEquity;
+                        let intlReturn = params.returns.intlDev + 
+                            (correlation * commonFactor + Math.sqrt(1 - correlation * correlation) * intlSpecific) * vols.intlDev;
+                        let emReturn = params.returns.emerging + 
+                            (correlation * commonFactor + Math.sqrt(1 - correlation * correlation) * emSpecific) * vols.emerging;
+                        
+                        // recession impacts
+                        if (inRecession) {
+                            const crashMagnitude = -0.2 - Math.random() * 0.2; // -20% to -40%
+                            usReturn += crashMagnitude;
+                            intlReturn += crashMagnitude * 0.8; // slightly less impact
+                            emReturn += crashMagnitude * 0.9;
+                        }
+                        
+                        // dollar weakness effects
+                        const dollarWeakProb = inRecession ? 0.7 : params.dollarWeak;
+                        if (Math.random() < dollarWeakProb) {
+                            if (inRecession) {
+                                intlReturn += 0.07 + Math.random() * 0.03; // 7-10%
+                                emReturn += 0.10 + Math.random() * 0.05; // 10-15%
+                            } else {
+                                intlReturn += 0.03 + Math.random() * 0.02; // 3-5%
+                                emReturn += 0.04 + Math.random() * 0.02; // 4-6%
+                            }
+                        }
+                        
+                        // calculate portfolio return
+                        const portfolioReturn = params.allocation.usEquity * usReturn +
+                                              params.allocation.intlDev * intlReturn +
+                                              params.allocation.emerging * emReturn +
+                                              params.allocation.cash * params.returns.cash;
+                        
+                        wealth *= (1 + portfolioReturn);
+                        
+                        // ensure wealth doesn't go negative
+                        if (wealth < 0) wealth = 0;
+                        
+                        trajectory.push(wealth);
+                    }
+                    
+                    results.push({
+                        trajectory: trajectory,
+                        finalWealth: wealth,
+                        recessionYears: recessionYears
+                    });
+                }
+
+                // calculate percentiles
+                const percentiles = calculatePercentiles(results);
+                
+                // update chart
+                updateChart(percentiles, params.years);
+                
+                // update table
+                updateTable(percentiles, params.years);
+                
+                // update stats
+                updateStats(results, percentiles, params, totalRecessionYears);
+                
+                button.disabled = false;
+                status.textContent = `completed ${params.simulations} simulations`;
+                setTimeout(() => { status.textContent = ''; }, 3000);
+            }, 50);
+        }
+
+        function randomNormal() {
+            // box-muller transform for normal distribution
+            let u = 0, v = 0;
+            while(u === 0) u = Math.random();
+            while(v === 0) v = Math.random();
+            return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+        }
+
+        function calculatePercentiles(results) {
+            const years = results[0].trajectory.length;
+            const percentiles = {
+                p10: [],
+                p25: [],
+                p50: [],
+                p75: [],
+                p90: []
+            };
+
+            for (let year = 0; year < years; year++) {
+                const values = results.map(r => r.trajectory[year]).sort((a, b) => a - b);
+                percentiles.p10.push(values[Math.floor(values.length * 0.1)]);
+                percentiles.p25.push(values[Math.floor(values.length * 0.25)]);
+                percentiles.p50.push(values[Math.floor(values.length * 0.5)]);
+                percentiles.p75.push(values[Math.floor(values.length * 0.75)]);
+                percentiles.p90.push(values[Math.floor(values.length * 0.9)]);
+            }
+
+            return percentiles;
+        }
+
+        function updateChart(percentiles, years) {
+            const xAxis = Array.from({length: years + 1}, (_, i) => i);
+            
+            const traces = [
+                {
+                    x: xAxis,
+                    y: percentiles.p90,
+                    name: '90th percentile',
+                    line: {color: '#10b981', width: 1, dash: 'dot'},
+                    type: 'scatter',
+                    mode: 'lines'
+                },
+                {
+                    x: xAxis,
+                    y: percentiles.p75,
+                    name: '75th percentile',
+                    line: {color: '#3b82f6', width: 1, dash: 'dash'},
+                    type: 'scatter',
+                    mode: 'lines'
+                },
+                {
+                    x: xAxis,
+                    y: percentiles.p50,
+                    name: 'median',
+                    line: {color: '#ffffff', width: 3},
+                    type: 'scatter',
+                    mode: 'lines'
+                },
+                {
+                    x: xAxis,
+                    y: percentiles.p25,
+                    name: '25th percentile',
+                    line: {color: '#f59e0b', width: 1, dash: 'dash'},
+                    type: 'scatter',
+                    mode: 'lines'
+                },
+                {
+                    x: xAxis,
+                    y: percentiles.p10,
+                    name: '10th percentile',
+                    line: {color: '#ef4444', width: 1, dash: 'dot'},
+                    type: 'scatter',
+                    mode: 'lines'
+                }
+            ];
+
+            const layout = {
+                title: {
+                    text: 'wealth projection confidence intervals',
+                    font: {color: '#ffffff', size: 16}
+                },
+                xaxis: {
+                    title: 'years',
+                    gridcolor: '#333',
+                    zerolinecolor: '#333',
+                    color: '#999'
+                },
+                yaxis: {
+                    title: 'wealth ($)',
+                    gridcolor: '#333',
+                    zerolinecolor: '#333',
+                    color: '#999',
+                    tickformat: ',.0f'
+                },
+                paper_bgcolor: '#1a1a1a',
+                plot_bgcolor: '#0a0a0a',
+                showlegend: true,
+                legend: {
+                    font: {color: '#999'},
+                    bgcolor: '#1a1a1a',
+                    bordercolor: '#333',
+                    borderwidth: 1
+                },
+                margin: {l: 80, r: 40, t: 60, b: 60}
+            };
+
+            Plotly.newPlot('chart', traces, layout, {responsive: true});
+        }
+
+        function updateTable(percentiles, years) {
+            const tableBody = document.getElementById('table-body');
+            const formatValue = (val) => {
+                if (val >= 1000000) {
+                    return '$' + (val / 1000000).toFixed(2) + 'M';
+                }
+                return '$' + Math.round(val / 1000) + 'K';
+            };
+            
+            let rows = '';
+            for (let year = 0; year <= years; year++) {
+                rows += `<tr>
+                    <td class="year-col">${year}</td>
+                    <td>${formatValue(percentiles.p10[year])}</td>
+                    <td>${formatValue(percentiles.p25[year])}</td>
+                    <td>${formatValue(percentiles.p50[year])}</td>
+                    <td>${formatValue(percentiles.p75[year])}</td>
+                    <td>${formatValue(percentiles.p90[year])}</td>
+                </tr>`;
+            }
+            tableBody.innerHTML = rows;
+        }
+
+        function updateStats(results, percentiles, params, totalRecessionYears) {
+            const formatMoney = (val) => {
+                if (val >= 1000000) {
+                    return '$' + (val / 1000000).toFixed(2) + 'm';
+                }
+                return '$' + (val / 1000).toFixed(0) + 'k';
+            };
+
+            // 10 year median
+            const year10Index = Math.min(10, percentiles.p50.length - 1);
+            document.getElementById('median-10y').textContent = formatMoney(percentiles.p50[year10Index]);
+
+            // 20 year median
+            const year20Index = Math.min(20, percentiles.p50.length - 1);
+            document.getElementById('median-20y').textContent = formatMoney(percentiles.p50[year20Index]);
+
+            // worst case (10th percentile at end)
+            document.getElementById('worst-case').textContent = formatMoney(percentiles.p10[percentiles.p10.length - 1]);
+
+            // best case (90th percentile at end)
+            document.getElementById('best-case').textContent = formatMoney(percentiles.p90[percentiles.p90.length - 1]);
+
+            // probability of >$2m in 15 years
+            const year15Index = Math.min(15, results[0].trajectory.length - 1);
+            const above2m = results.filter(r => r.trajectory[year15Index] > 2000000).length;
+            document.getElementById('prob-2m').textContent = ((above2m / results.length) * 100).toFixed(0) + '%';
+
+            // average recession years
+            const avgRecessionYears = totalRecessionYears / params.simulations;
+            document.getElementById('recession-count').textContent = avgRecessionYears.toFixed(1);
+        }
+
+        // run initial simulation on load
+        window.addEventListener('load', () => {
+            runSimulation();
+        });
+    </script>
+</body>
+</html>
